@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Guess the Magic Number</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="top-bar">
+        <div>
+          <p class="eyebrow">Python Flask Game</p>
+          <h1>Guess the Magic Number</h1>
+          <p class="top-description">Welcome back, {{ user["username"] }}. Choose a level, guess carefully, and climb the leaderboard.</p>
+        </div>
+        <a class="secondary-link" href="{{ url_for('logout') }}">Logout</a>
+      </header>
+
+      <section class="stats-grid">
+        <article class="stat-card">
+          <span>Total Score</span>
+          <strong>{{ user["total_score"] }}</strong>
+        </article>
+        <article class="stat-card">
+          <span>Games Played</span>
+          <strong>{{ user["games_played"] }}</strong>
+        </article>
+        <article class="stat-card">
+          <span>Games Won</span>
+          <strong>{{ user["games_won"] }}</strong>
+        </article>
+        <article class="stat-card">
+          <span>Win Rate</span>
+          <strong>{{ win_rate }}%</strong>
+        </article>
+      </section>
+
+      <main class="dashboard-grid">
+        <section class="panel game-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Round Setup</p>
+              <h2>Start a new round</h2>
+            </div>
+          </div>
+
+          <form action="/" method="POST" class="stacked-form">
+            <input type="hidden" name="action" value="start" />
+            <label for="difficulty">Difficulty</label>
+            <select id="difficulty" name="difficulty" required>
+              {% for key, settings in difficulties.items() %}
+              <option value="{{ key }}" {% if difficulty == key %}selected{% endif %}>
+                {{ settings["label"] }} - 1 to {{ settings["max_number"] }}, {{ settings["max_attempts"] }} attempts, {{ settings["base_points"] }} base points
+              </option>
+              {% endfor %}
+            </select>
+            <button type="submit">Start Game</button>
+          </form>
+
+          {% if difficulty %}
+          <div class="round-summary">
+            <div>
+              <span>Current level</span>
+              <strong>{{ difficulty_label }}</strong>
+            </div>
+            <div>
+              <span>Range</span>
+              <strong>1 - {{ max_number }}</strong>
+            </div>
+            <div>
+              <span>Attempts</span>
+              <strong>{{ attempts }} / {{ max_attempts }}</strong>
+            </div>
+          </div>
+          {% endif %}
+        </section>
+
+        <section class="panel guess-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Play</p>
+              <h2>Make your guess</h2>
+            </div>
+          </div>
+
+          {% if message %}
+          <div class="message {% if won %}success{% elif game_over %}danger{% endif %}">
+            {{ message }}
+          </div>
+          {% endif %}
+
+          {% if hint %}
+          <div class="hint">{{ hint }}</div>
+          {% endif %}
+
+          {% if difficulty and not game_over %}
+          <form action="/" method="POST" class="stacked-form">
+            <input type="hidden" name="action" value="guess" />
+            <label for="guess">Your number</label>
+            <input id="guess" type="number" name="guess" min="1" max="{{ max_number }}" placeholder="Enter a number between 1 and {{ max_number }}" required />
+            <button type="submit">Submit Guess</button>
+          </form>
+          {% elif difficulty and game_over %}
+          <form action="/" method="POST" class="stacked-form">
+            <input type="hidden" name="action" value="new_round" />
+            <button type="submit">Play Again</button>
+          </form>
+          {% else %}
+          <p class="empty-text">Start a game first, then try to find the secret number.</p>
+          {% endif %}
+        </section>
+
+        <section class="panel history-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Progress</p>
+              <h2>Recent history</h2>
+            </div>
+          </div>
+
+          {% if best_result %}
+          <div class="best-result">
+            <span>Best result</span>
+            <strong>{{ best_result["score_earned"] }} points</strong>
+            <p>{{ best_result["difficulty"].title() }} level, {{ best_result["attempts_used"] }} attempts</p>
+          </div>
+          {% endif %}
+
+          {% if history %}
+          <div class="history-list">
+            {% for item in history %}
+            <article class="history-item">
+              <div>
+                <strong>{{ item["difficulty"].title() }}</strong>
+                <span>{{ item["played_at"] }}</span>
+              </div>
+              <p>
+                {% if item["won"] == 1 %}
+                <span class="status won">Won</span>
+                {% else %}
+                <span class="status lost">Lost</span>
+                {% endif %}
+                Secret: {{ item["secret_number"] }} · Attempts: {{ item["attempts_used"] }} · Points: {{ item["score_earned"] }}
+              </p>
+            </article>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="empty-text">No rounds played yet.</p>
+          {% endif %}
+        </section>
+
+        <section class="panel leaderboard-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Ranking</p>
+              <h2>Leaderboard</h2>
+            </div>
+          </div>
+
+          {% if leaderboard %}
+          <div class="leaderboard-list">
+            {% for player in leaderboard %}
+            <article class="leaderboard-item">
+              <span class="rank">#{{ loop.index }}</span>
+              <div>
+                <strong>{{ player["username"] }}</strong>
+                <p>{{ player["total_score"] }} points · {{ player["games_won"] }} wins · {{ player["games_played"] }} played</p>
+              </div>
+            </article>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="empty-text">No players yet.</p>
+          {% endif %}
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

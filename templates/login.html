@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Guess the Magic Number</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <main class="auth-page">
+      <section class="auth-card">
+        <p class="eyebrow">Welcome back</p>
+        <h1>Login</h1>
+        <p class="auth-subtitle">Continue your game, keep your score, and improve your ranking.</p>
+
+        {% if error %}
+        <div class="error-message">{{ error }}</div>
+        {% endif %}
+
+        <form action="/login" method="POST" class="stacked-form">
+          <label for="username">Username</label>
+          <input id="username" type="text" name="username" value="{{ username or '' }}" required />
+
+          <label for="password">Password</label>
+          <input id="password" type="password" name="password" required />
+
+          <button type="submit">Login</button>
+        </form>
+
+        <p class="small-text">Don't have an account? <a href="{{ url_for('register') }}">Create one</a></p>
+      </section>
+    </main>
+  </body>
+</html>
